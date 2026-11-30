@@ -69,3 +69,30 @@ npm start
 ## Disclaimer
 
 FB Pixel Downloader is an independent utility and is not affiliated with, endorsed by, or associated with Meta Platforms, Inc. Facebook is a trademark of Meta Platforms, Inc. Image rights remain with their respective copyright holders.
+
+---
+
+## Deployment options
+
+The frontend (`src/`, built with Vite into `dist/`) is the same for every host. Only the backend differs — pick one. No design, UI or feature changes are needed between options.
+
+| Hosting | Backend | Key files |
+| --- | --- | --- |
+| InfinityFree (free, PHP 8.4) | `api/*.php` (pure PHP + cURL) | Upload the built `dist/` contents plus `api/` and `.htaccess` into `htdocs/` |
+| Cloudflare Pages (free) | `functions/api/*` + `lib/facebook.ts` (Pages Functions, Web APIs) | Framework preset Vite, build command `npm install --legacy-peer-deps && npm run build`, output directory `dist`, no environment variables |
+| Local / any Node host | `server.ts` (Express, run with `tsx`) | `npm install --legacy-peer-deps && npm run build`, then `./node_modules/.bin/tsx server.ts` |
+
+All three backends expose the same endpoints with the same responses: `GET /api/config`, `POST /api/fetch-page`, `GET /api/download`. No Meta access token is required; without one the public retrieval engine is used.
+
+### InfinityFree (PHP) notes
+
+- `public/.htaccess` is copied into `dist/` by the build and rewrites `/api/config`, `/api/fetch-page` and `/api/download` to the PHP files, with an SPA fallback to `index.html`. InfinityFree limits: PHP/HTML/JS files under 1 MB, `.htaccess` under 10 kB.
+- Outbound HTTPS (port 443) via cURL is allowed on InfinityFree free hosting, which is what the PHP backend uses to reach Facebook/Graph and the image CDN.
+
+### Cloudflare Pages notes
+
+- `public/_redirects` provides the SPA fallback (`/* /index.html 200`); Pages Functions routing takes precedence for `/api/*`. Do not deploy the Node `server.ts` or the PHP `api/` files to Cloudflare — they are inert there.
+
+### Known behaviour (all backends)
+
+- Public Facebook Pages (for example `facebook.com/facebook`, `facebook.com/NASA`) return the profile picture with qualities. Personal profiles return a `422` restriction because Facebook returns a generic silhouette avatar for unauthenticated requests. Facebook share links (`facebook.com/share/...`) may need the canonical Page/profile URL instead.
