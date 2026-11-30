@@ -1055,4 +1055,11 @@ async function startServer() {
   });
 }
 
-startServer();
+export default app;
+
+// On Vercel (VERCEL=1) the Express app is exported to a serverless function
+// in api/index.ts, so do not start a listening server there. Locally and on
+// a long-lived host, start the server exactly as before.
+if (!process.env.VERCEL) {
+  startServer();
+}
