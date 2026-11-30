@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: fb-pixel-downloader
+    runtime: node
+    plan: free
+    buildCommand: npm install --legacy-peer-deps && npm run build
+    startCommand: NODE_ENV=production ./node_modules/.bin/tsx server.ts
+    healthCheckPath: /api/config
+    envVars:
+      - key: NODE_ENV
+        value: production

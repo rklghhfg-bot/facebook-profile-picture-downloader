@@ -1,0 +1,6 @@
+{
+  "name": "Facebook Profile Picture Downloader",
+  "description": "Download Facebook profile pictures in HD quality for free. No sign-up required. Paste a supported Facebook profile or Page link to get started.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
