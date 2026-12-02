@@ -53,6 +53,16 @@ function AppContent() {
         body: JSON.stringify({ url })
       });
 
+      // The API always answers JSON. If a proxy, challenge page or the app's
+      // local fallback answers HTML instead, response.json() would throw a
+      // cryptic "Unexpected token '<'" — fail with a clear message instead.
+      const contentType = response.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        throw new Error(
+          'The server returned a web page instead of data. Please try again, or open this site in your browser and test with NASA.'
+        );
+      }
+
       const result = await response.json();
 
       if (!response.ok) {
